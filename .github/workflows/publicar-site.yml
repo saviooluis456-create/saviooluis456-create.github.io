@@ -1,0 +1,32 @@
+# Vai no repositório PÚBLICO do site, em .github/workflows/publicar-site.yml
+# Publica o conteúdo do site.zip no GitHub Pages (Settings > Pages > Source: GitHub Actions).
+name: Publicar site
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descompactar o site
+        run: |
+          mkdir -p _site
+          if [ -f site.zip ]; then unzip -o -q site.zip -d _site; else cp -r $(ls -A | grep -v -e '^.git$' -e '^_site$') _site/; fi
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: d
+        uses: actions/deploy-pages@v4
